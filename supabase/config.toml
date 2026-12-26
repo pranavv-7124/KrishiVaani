@@ -1,7 +1,0 @@
-project_id = "fhgsotsehbwlzjswoirp"
-
-[functions.ai-agricultural-assistant]
-verify_jwt = false
-
-[functions.disease-detection]
-verify_jwt = false

@@ -2,23 +2,19 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>KrishiVaani - Your Smart Agriculture Assistant</title>
-    <meta name="description" content="India's #1 AI-powered agriculture assistant. Get expert farming advice in your native language. From crop diseases to government schemes." />
-    <meta name="author" content="Lovable" />
-
-    <meta property="og:title" content="KrishiVaani - Your Smart Agriculture Assistant" />
-    <meta property="og:description" content="India's #1 AI-powered agriculture assistant. Get expert farming advice in your native language." />
-    <meta property="og:type" content="website" />
-    <meta property="og:image" content="https://lovable.dev/opengraph-image-p98pqg.png" />
-
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:site" content="@lovable_dev" />
-    <meta name="twitter:image" content="https://lovable.dev/opengraph-image-p98pqg.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>KrishiVaani: ask your field what it needs today</title>
+    <meta name="description" content="Farm decisions for Indian farmers: when to water, when to spray, what is wrong with a leaf, and which mandi pays more. Works offline, in English, Hindi and Marathi." />
+    <meta name="theme-color" content="#4f9ad0" />
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/icon-192.png" />
+    <meta property="og:title" content="KrishiVaani" />
+    <meta property="og:description" content="Ask your field what it needs today." />
+    <meta property="og:image" content="/og.jpg" />
+    <script>
+      // Set light or dark before first paint, so the page never flashes.
+      try { var s = JSON.parse(localStorage.getItem('krishivaani') || '{}').state || {}, h = new Date().getHours(); document.documentElement.dataset.look = s.look === 'night' || ((!s.look || s.look === 'sky') && (h >= 19 || h < 6)) ? 'night' : 'day'; document.documentElement.lang = s.lang || 'en'; } catch (e) {}
+    </script>
   </head>
-
-  <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
-  </body>
+  <body><div id="root"></div><script type="module" src="/src/main.tsx"></script></body>
 </html>
