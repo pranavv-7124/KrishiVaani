@@ -3,7 +3,8 @@ import { Link, NavLink, Outlet, ScrollRestoration, useLocation, useRouteError, t
 import { useT, type L3 } from '../lib/i18n';
 import { cloudOn } from '../lib/cloud';
 import { useStore } from '../store/store';
-import { Ic, Toaster } from './bits';
+import { Art } from './art';
+import { Toaster } from './bits';
 
 const NAV: { to: string; ic: string; name: L3; mic?: boolean }[] = [
   { to: '/', ic: 'today', name: ['Today', 'आज', 'आज'] }, { to: '/fields', ic: 'field', name: ['Fields', 'खेत', 'शेत'] },
@@ -40,10 +41,10 @@ export function useLook() {
 
 export function Shell() {
   const { t } = useT(), at = useLocation().pathname; useLook();
-  const item = (n: (typeof NAV)[0], wide = false) => <NavLink key={n.to} to={n.to} end={n.to === '/'} viewTransition onClick={(e) => aim(at, n.to, e.currentTarget)} className={({ isActive }) => `${n.mic ? 'mic ' : ''}${wide ? 'wide ' : ''}${n.to === '/more' ? 'narrow ' : ''}${isActive || (n.to === '/more' && WIDE.some((w) => at.startsWith(w.to))) ? 'active' : ''}`}>{n.mic ? <i><Ic n={n.ic} /></i> : <Ic n={n.ic} />}<span>{t(n.name)}</span></NavLink>;
+  const item = (n: (typeof NAV)[0], wide = false) => <NavLink key={n.to} to={n.to} end={n.to === '/'} viewTransition onClick={(e) => aim(at, n.to, e.currentTarget)} className={({ isActive }) => `${n.mic ? 'mic ' : ''}${wide ? 'wide ' : ''}${n.to === '/more' ? 'narrow ' : ''}${isActive || (n.to === '/more' && WIDE.some((w) => at.startsWith(w.to))) ? 'active' : ''}`}>{n.mic ? <i><Art n="mic" /></i> : <Art n={n.ic} />}<span>{t(n.name)}</span></NavLink>;
   return <div className="shell">
     <main><Outlet /></main>
-    <nav className="dock" aria-label={t(['Main', 'मुख्य', 'मुख्य'])}><Go to="/" className="brand num">KrishiVaani</Go>{NAV.map((n) => item(n))}{WIDE.map((n) => item(n, true))}</nav>
+    <nav className="dock" aria-label={t(['Main', 'मुख्य', 'मुख्य'])}><Go to="/" className="brand num"><img src="/icon.svg" alt="" width="38" height="38" />KrishiVaani</Go>{NAV.map((n) => item(n))}{WIDE.map((n) => item(n, true))}</nav>
     <Toaster undoLabel={t(['Undo', 'वापस लाएँ', 'परत आणा'])} /><ScrollRestoration />
   </div>;
 }

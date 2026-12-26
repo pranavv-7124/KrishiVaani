@@ -17,15 +17,18 @@ export function FieldScene({ crop = 'wheat', soil = 'black', growth, dry = 0.6, 
   const { t, lang } = useT(), ref = useRef<HTMLCanvasElement>(null), scene = useRef<Scene | null>(null);
   const [hour, setHour] = useState<number | null>(null), [clockNow, setNow] = useState(() => new Date()); // null means "now"
   useEffect(() => { const id = setInterval(() => setNow(new Date()), 60_000); return () => clearInterval(id); }, []);
-  const real = clockNow.getHours() + clockNow.getMinutes() / 60, h = hour ?? real, c = cropById(crop), today = plan?.today;
+  const real = clockNow.getHours() + clockNow.getMinutes() / 60, h = hour ?? (idle ? 7.6 : real), c = cropById(crop), today = plan?.today;
   const day = weather?.days.find((d) => d.d === today), rise = day ? hr(day.sunrise) : 6.6, set = day ? hr(day.sunset) : 18.3;
   const at = weather && today ? weather.hours.find((x) => x.t === `${today}T${String(Math.min(23, Math.floor(h))).padStart(2, '0')}:00`) : undefined;
   const live = hour === null && weather && Date.now() - weather.at < 5_400_000 ? weather.now : undefined;
   const wx = { temp: live?.temp ?? at?.temp, wind: live?.wind ?? at?.wind ?? 7, sky: skyOf(live?.code ?? at?.code ?? 0), rain: at && at.pop >= 40 ? at.rain : live?.rain ?? 0 };
   if (wx.rain >= 0.1 && (wx.sky === 'clear' || wx.sky === 'cloud')) wx.sky = 'rain';
   const input: SceneInput = { crop: c, growth, soil, dry, hour: h, rise, set, wind: wx.wind, sky: wx.sky, rain: wx.rain };
-  useEffect(() => { const s = new Scene(ref.current!, input); scene.current = s; return () => s.stop(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { const s = new Scene(ref.current!, input); s.sunDisc = !!idle; scene.current = s; return () => s.stop(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { scene.current?.set(input); });
+  // The welcome field lives through a whole day in under a minute: slow by day, quick by night.
+  useEffect(() => { if (!idle || matchMedia('(prefers-reduced-motion: reduce)').matches) return; const t0 = performance.now(), id = setInterval(() => { if (document.hidden) return; const s = ((performance.now() - t0) / 1000) % 52; setHour(s < 38 ? 7.6 + (s / 38) * 12 : (19.6 + ((s - 38) / 14) * 12) % 24); }, 120); return () => clearInterval(id); }, [idle]);
+  const point = (e: React.PointerEvent) => { if (!scene.current) return; const b = e.currentTarget.getBoundingClientRect(); scene.current.touch = { x: e.clientX - b.x, y: e.clientY - b.y }; };
 
   const sun = sunHeight(h, rise, set), up = sun >= 0, u = up ? (h - rise) / (set - rise) : (h > set ? h - set : h + 24 - set) / (24 - set + rise);
   const rate = plan?.spray.find((s) => Number(s.t.slice(11, 13)) === Math.floor(h));
@@ -36,7 +39,7 @@ export function FieldScene({ crop = 'wheat', soil = 'black', growth, dry = 0.6, 
   const label = clock(`2000-01-01T${String(Math.floor(h)).padStart(2, '0')}:00`, lang), wind = Math.round(wx.wind);
   const words = [wx.temp !== undefined && `${Math.round(wx.temp)}°C`, t(['wind {w} km/h', 'हवा {w} किमी/घंटा', 'वारा {w} किमी/तास'], { w: wind }), wx.rain >= 0.1 && t(['rain', 'बारिश', 'पाऊस'])].filter(Boolean).join(', ');
 
-  return <section className={`scene${darkSky(sun, wx.sky) ? ' dark' : ''}`}>
+  return <section className={`scene${idle ? ' idle' : ''}${darkSky(sun, wx.sky) ? ' dark' : ''}`} onPointerMove={point} onPointerLeave={() => { if (scene.current) scene.current.touch = null; }} onPointerDown={(e) => { point(e); const b = e.currentTarget.getBoundingClientRect(); if (!(e.target as Element).closest('button,a,input,.now')) scene.current?.startle(e.clientX - b.x, e.clientY - b.y); }}>
     <canvas ref={ref} aria-hidden="true" />
     <div className="scene-top">{top}</div>
     {!idle && <div className="arc">

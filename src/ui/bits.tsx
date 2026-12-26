@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useLocation } from 'react-router';
 import { create } from 'zustand';
-import type { Crop } from '../data/crops';
-import { paintPlant } from './scene';
+import type { Crop, Soil } from '../data/crops';
+import { Banner, type SceneName } from './art';
+import { paintPlant, paintPlot } from './scene';
 
 const P: Record<string, string> = {
   today: 'M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10M12 2v1.5M12 20.5V22M2 12h1.5M20.500 12H22M5 5l1 1M18 18l1 1M19 5l-1 1M6 18l-1 1', field: 'M2 9h20M2 9c0-3 4-5 10-5s10 2 10 5M12 9v12M9 9 4 21M15 9l5 12',
@@ -34,4 +36,13 @@ export function Num({ label, value, onChange, min = 0, step = 'any', unit, blank
 export function Pick<T extends string>({ label, options, value, onChange }: { label: string; options: { id: T; name: string }[]; value: T | null; onChange: (v: T) => void }) {
   return <div className="chips" role="group" aria-label={label}>{options.map((o) => <button key={o.id} type="button" className="chip" aria-pressed={value === o.id} onClick={() => onChange(o.id)}>{o.name}</button>)}</div>;
 }
-export const Page = ({ title, lead, slim, children }: { title: string; lead?: string; slim?: boolean; children: ReactNode }) => <div className={`page${slim ? ' slim' : ''}`}><header><h1>{title}</h1>{lead && <p>{lead}</p>}</header>{children}</div>;
+const SCENE: [string, SceneName][] = [['/claim', 'storm'], ['/new', 'home'], ['/fields', 'fields'], ['/leaf', 'leaf'], ['/market', 'market'], ['/schemes', 'schemes'], ['/tools', 'tools'], ['/animals', 'animals'], ['/help', 'help'], ['/nearby', 'leaf'], ['/hire', 'fields']];
+export function Page({ title, lead, slim, children }: { title: string; lead?: string; slim?: boolean; children: ReactNode }) {
+  const at = useLocation().pathname, n = SCENE.find(([k]) => at.includes(k))?.[1] ?? 'home';
+  return <><header className={`banner b-${n}`}><Banner n={n} /><div className="banner-text"><h1>{title}</h1>{lead && <p>{lead}</p>}</div></header><div className={`page${slim ? ' slim' : ''}`}><div>{children}</div></div></>;
+}
+export function Plot({ crop, growth, soil, className = '' }: { crop: Pick<Crop, 'shape' | 'fruit'>; growth: number; soil: Soil; className?: string }) {
+  const r = useRef<HTMLCanvasElement>(null);
+  useEffect(() => { const c = r.current; if (!c) return; const o = new ResizeObserver(() => paintPlot(c, crop, growth, soil)); o.observe(c); return () => o.disconnect(); }, [crop, growth, soil]);
+  return <canvas ref={r} className={`plot ${className}`} aria-hidden="true" />;
+}
