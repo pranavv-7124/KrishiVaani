@@ -31,7 +31,7 @@ function Welcome() {
     <div className="page"><h2 style={{ marginBottom: '.5rem' }}>{t(['Works without adding a field', 'खेत जोड़े बिना भी चलता है', 'शेत न जोडताही चालते'])}</h2><div className="list">{DOES.map((d) => <Go key={d.to} to={d.to} style={{ gridTemplateColumns: '2.75rem 1fr' }}><span className="badge"><Ic n={d.ic} /></span><span><h3>{t(d.name)}</h3><span className="soft">{t(d.what)}</span></span></Go>)}</div>
       <p className="soft small" style={{ marginTop: '2rem' }}>{t(['Free, no sign-in. Your records stay on this phone.', 'मुफ़्त, लॉगिन नहीं। आपका हिसाब इसी फ़ोन में रहता है।', 'मोफत, लॉगिन नाही. तुमचा हिशोब याच फोनमध्ये राहतो.'])}</p></div>
   </>;
-  function LangRow() { return <div className="row" style={{ gap: '.25rem' }}>{LANGS.map((l) => <button key={l.id} lang={l.id} className="link" style={{ color: 'inherit', padding: '0 .5rem', textDecoration: lang === l.id ? 'underline' : 'none' }} aria-pressed={lang === l.id} onClick={() => void setLang(l.id)}>{l.name}</button>)}</div>; }
+  function LangRow() { return <div className="row langs" style={{ gap: '.25rem' }}>{LANGS.map((l) => <button key={l.id} lang={l.id} className="link" style={{ color: 'inherit', padding: '0 .5rem', textDecoration: lang === l.id ? 'underline' : 'none' }} aria-pressed={lang === l.id} onClick={() => void setLang(l.id)}>{l.name}</button>)}</div>; }
 }
 
 function Plan({ f }: { f: Field }) {

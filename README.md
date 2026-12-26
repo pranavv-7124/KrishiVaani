@@ -38,9 +38,15 @@ The sun is also a control. Drag it along its arc to see any hour of the day, wit
   <img src="docs/phone-ask-hi.jpg" width="31%" alt="Vaani answering a fertiliser question in Hindi" />
 </p>
 
+<p>
+  <img src="docs/phone-space.jpg" width="31%" alt="Greenness map of a field from satellite, with the south-west corner marked as weaker" />
+  <img src="docs/phone-claim.jpg" width="31%" alt="Crop damage claim with a 72-hour clock" />
+  <img src="docs/phone-today-te.jpg" width="31%" alt="Today screen in Telugu" />
+</p>
+
 ![Market: comparing what two mandis pay after costs](docs/market.jpg)
 
-<sub>Screenshots use the sample farm with simulated weather. Leaf photo: PlantVillage dataset.</sub>
+<sub>Screenshots use the sample farm with simulated weather and satellite values. Leaf photo: PlantVillage dataset.</sub>
 
 ## How the advice is worked out
 
