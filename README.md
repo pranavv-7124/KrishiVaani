@@ -1,6 +1,6 @@
 # KrishiVaani
 
-**Ask your field what it needs today.**
+**Ask your field what it needs today.** [Open the app](https://krishi-vaani-drab.vercel.app)
 
 A farm companion for Indian farmers. Tell it the crop and the day you sowed it, and every morning it says what to do and why, worked out from your own field's weather. In English, Hindi, Marathi, Gujarati, Punjabi and Telugu, with or without a signal.
 
