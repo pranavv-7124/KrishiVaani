@@ -18,14 +18,14 @@ export default function NewField() {
   const [q, setQ] = useState(''), [found, setFound] = useState<(Place & { region: string })[] | null>(null), [busy, setBusy] = useState(false), [err, setErr] = useState('');
   const go = (n: number) => { setStep(n); scrollTo({ top: 0, behavior: 'smooth' }); };
   const now = sowNow(Number(today.slice(5, 7))).map((c) => c.id), list = [...CROPS].sort((a, b) => Number(now.includes(b.id)) - Number(now.includes(a.id)));
-  const save = (place: Place) => {
+  const save = (place: Place, exact = false) => {
     clearSample();
-    add({ name: name.trim() || t(['Field {n}', 'खेत {n}', 'शेत {n}'], { n: count + 1 }), crop: crop!, sown, acres: Math.round(((size * LAND[unit]) / LAND.acre) * 100) / 100, soil: soil!, place });
+    add({ name: name.trim() || t(['Field {n}', 'खेत {n}', 'शेत {n}'], { n: count + 1 }), crop: crop!, sown, acres: Math.round(((size * LAND[unit]) / LAND.acre) * 100) / 100, soil: soil!, place, exact });
     toast(t(['Field added', 'खेत जुड़ गया', 'शेत जोडले'])); nav('/', { viewTransition: true });
   };
   const locate = () => {
     setErr(''); if (!navigator.geolocation) return setErr(t(['This phone cannot share its location. Search for your village instead.', 'यह फ़ोन जगह नहीं बता सकता। अपना गाँव खोजें।', 'हा फोन ठिकाण सांगू शकत नाही. तुमचे गाव शोधा.']));
-    setBusy(true); navigator.geolocation.getCurrentPosition((p) => save({ name: t(['My field', 'मेरा खेत', 'माझे शेत']), lat: p.coords.latitude, lon: p.coords.longitude }), () => { setBusy(false); setErr(t(['Location was not shared. Search for your village or town below.', 'जगह साझा नहीं हुई। नीचे अपना गाँव या कस्बा खोजें।', 'ठिकाण मिळाले नाही. खाली तुमचे गाव किंवा शहर शोधा.'])); }, { timeout: 12_000, maximumAge: 600_000 });
+    setBusy(true); navigator.geolocation.getCurrentPosition((p) => save({ name: t(['My field', 'मेरा खेत', 'माझे शेत']), lat: p.coords.latitude, lon: p.coords.longitude }, true), () => { setBusy(false); setErr(t(['Location was not shared. Search for your village or town below.', 'जगह साझा नहीं हुई। नीचे अपना गाँव या कस्बा खोजें।', 'ठिकाण मिळाले नाही. खाली तुमचे गाव किंवा शहर शोधा.'])); }, { timeout: 12_000, maximumAge: 600_000 });
   };
   const search = async (e: React.FormEvent) => { e.preventDefault(); if (q.trim().length < 2) return; setBusy(true); setErr(''); try { setFound(await searchPlace(q.trim(), lang)); } catch { setErr(t(['Could not search. Check the connection and try again.', 'खोज नहीं हो पाई। इंटरनेट देखें और फिर कोशिश करें।', 'शोधता आले नाही. इंटरनेट तपासा आणि पुन्हा प्रयत्न करा.'])); } setBusy(false); };
   const TITLES: L3[] = [['What is growing?', 'क्या उगा रहे हैं?', 'काय पिकवत आहात?'], ['When did you sow it?', 'बुवाई कब की?', 'पेरणी कधी केली?'], ['How big, and what soil?', 'कितनी ज़मीन, कैसी मिट्टी?', 'किती जमीन, कोणती माती?'], ['Where is it?', 'खेत कहाँ है?', 'शेत कुठे आहे?']];

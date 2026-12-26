@@ -2,7 +2,7 @@
 
 **Ask your field what it needs today.**
 
-A farm companion for Indian farmers. Tell it the crop and the day you sowed it, and every morning it says what to do and why, worked out from your own field's weather. In English, Hindi and Marathi, with or without a signal.
+A farm companion for Indian farmers. Tell it the crop and the day you sowed it, and every morning it says what to do and why, worked out from your own field's weather. In English, Hindi, Marathi, Gujarati, Punjabi and Telugu, with or without a signal.
 
 ![The Today screen: a living field under a sun arc coloured by spraying conditions](docs/today.jpg)
 
@@ -23,10 +23,14 @@ The sun is also a control. Drag it along its arc to see any hour of the day, wit
 | **Daily plan** | Watering, spraying hours, disease weather, storms, heat and frost, and the season's next job, most urgent first, each with its reason |
 | **Leaf doctor** | Photograph a sick leaf. A 3.9 MB model checks it inside the browser, shows where it looked and how sure it is. The photo stays on the phone |
 | **Vaani** | Ask by voice or text and hear the answer. Works offline from a built-in handbook, and with Gemini when a key is set |
-| **Market** | What reaches your pocket from each mandi after transport, loading and fees, next to the current support price |
+| **Your field from space** | Greenness from the newest Sentinel-2 passes, which corner is weakest, and what changed since the last clear picture |
+| **Market** | What reaches your pocket from each mandi after transport, loading and fees, next to the support price, with a price trend that builds up as you use it |
+| **Crop damage claim** | A 72-hour clock, photos stamped with time and place, and a filled-in letter for the insurer |
 | **Schemes** | Three questions, then what fits you, what it gives and which papers to carry |
-| **Fields** | Season calendar, cost book and the price at which you break even |
-| **Calculators** | Fertiliser in bags, dose per spray tank, and land units including the regional bighas |
+| **Fields** | Season calendar you can put in your phone, cost book, break-even price and a season report to print |
+| **Animals** | Danger signs that need a vet today, vaccine dates and calving dates |
+| **Morning alert** | One notification a day, only when a field needs something |
+| **Calculators** | Fertiliser in bags, adjusted to your soil health card, dose per spray tank, and land units including the regional bighas |
 
 <p>
   <img src="docs/phone-today-hi.jpg" width="31%" alt="Today screen in Hindi" />
@@ -50,7 +54,9 @@ It names no pesticide doses, never suggests antibiotics or banned products, and 
 
 ## Built with
 
-React 19, TypeScript and Vite. Canvas 2D for the field, the View Transitions API for movement between screens, ONNX Runtime Web for the leaf model, Open-Meteo for weather, and small serverless functions for Gemini and Agmarknet. No component library and no sign-in; records stay on the device, with backup and restore.
+React 19, TypeScript and Vite. Canvas 2D for the field, the View Transitions API for movement between screens, ONNX Runtime Web for the leaf model, Open-Meteo for weather, Sentinel-2 images read straight from the open archive on AWS, and small serverless functions for Gemini and Agmarknet. No component library. Records stay on the device, with backup and restore.
+
+Four more parts are built and tested, and switch on when a free Supabase project is connected: sign-in by email code to use the same fields on two phones, a map of disease sightings near you, machine hire between neighbours, and shared price history. Row-level security keeps each farmer's records private, sightings are rounded to about 5 km, and no names are stored with them.
 
 The first screen loads about 130 KB of compressed JavaScript. The leaf model and its engine download once, the first time Leaf doctor is used.
 
@@ -63,7 +69,7 @@ npm install
 npm run dev
 ```
 
-Everything except AI answers and live mandi prices works without keys. To switch those on, copy `.env.example` to `.env` and add the two free keys it describes. `npm test` runs the checks. The project deploys to Vercel as it is.
+AI answers, live mandi prices and the shared parts need free keys; everything else works without them. `.env.example` lists each one and where to get it. `npm test` runs the checks. The project deploys to Vercel as it is.
 
 ## Please note
 

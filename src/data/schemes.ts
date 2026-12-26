@@ -1,4 +1,4 @@
-import type { L3 } from '../lib/i18n';
+import type { L3 } from '../lib/text';
 export const CHECKED = '2026-12-26';
 export interface Answers { land: 'own' | 'rent' | null; acres: number; age: number; tax: boolean | null }
 export interface Scheme {
@@ -55,5 +55,6 @@ export const HELPLINES: Line[] = [
   { id: 'kcc', name: ['Kisan Call Centre', 'किसान कॉल सेंटर', 'किसान कॉल सेंटर'], what: ['Talk to a farm adviser in your language. Free.', 'अपनी भाषा में कृषि सलाहकार से बात करें। मुफ़्त।', 'तुमच्या भाषेत कृषी सल्लागाराशी बोला. मोफत.'], tel: '18001801551' },
   { id: 'vistaar', name: ['Bharat-VISTAAR', 'भारत-विस्तार', 'भारत-विस्तार'], what: ['The government’s voice assistant for crops, schemes and mandi prices.', 'फसल, योजना और मंडी भाव के लिए सरकार की आवाज़ सेवा।', 'पीक, योजना व बाजारभावासाठी सरकारची आवाज सेवा.'], tel: '155261' },
   { id: 'krph', name: ['Crop insurance', 'फसल बीमा', 'पीक विमा'], what: ['Report crop damage within 72 hours, or follow up a claim.', '72 घंटे में नुकसान की सूचना दें, या दावे की स्थिति जानें।', '72 तासांत नुकसान कळवा, किंवा दाव्याची स्थिती विचारा.'], tel: '14447' },
+  { id: '1962', name: ['Animal doctor', 'पशु चिकित्सक', 'पशुवैद्य'], what: ['A mobile vet for sick cattle, goats and poultry, in most states.', 'बीमार पशु और मुर्गी के लिए चलता-फिरता चिकित्सक, ज़्यादातर राज्यों में।', 'आजारी जनावरे व कोंबड्यांसाठी फिरते पशुवैद्य, बहुतेक राज्यांत.'], tel: '1962' },
   { id: '112', name: ['Emergency', 'आपातकाल', 'आपत्कालीन'], what: ['Pesticide poisoning, snake bite or accident: call at once.', 'कीटनाशक का ज़हर, साँप का काटना या दुर्घटना: तुरंत कॉल करें।', 'कीटकनाशक विषबाधा, सर्पदंश किंवा अपघात: ताबडतोब फोन करा.'], tel: '112' },
 ];

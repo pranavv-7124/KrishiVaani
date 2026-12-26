@@ -6,7 +6,7 @@ import { isoDay } from '../lib/agro';
 import { fmtDate, LANGS, useT, type L3 } from '../lib/i18n';
 import type { Weather } from '../lib/weather';
 import { clearSample, loadSample } from '../store/sample';
-import { useField, useStore, type Field } from '../store/store';
+import { setLang, useField, useStore, type Field } from '../store/store';
 import { useWeather } from '../store/useWeather';
 import { Ic, Pick, toast } from '../ui/bits';
 import { FieldScene } from '../ui/FieldScene';
@@ -22,7 +22,7 @@ const DOES: { to: string; ic: string; name: L3; what: L3 }[] = [
 ];
 
 function Welcome() {
-  const { t, lang } = useT(), set = useStore((s) => s.set);
+  const { t, lang } = useT();
   return <>
     <FieldScene growth={0.86} weather={null} idle top={<><b className="num only-narrow" style={{ fontSize: '1.375rem' }}>KrishiVaani</b><LangRow /></>}>
       <div className="hello"><h1>{t(['Ask your field what it needs today', 'अपने खेत से पूछिए, आज क्या चाहिए', 'तुमच्या शेताला विचारा, आज काय हवे'])}</h1><p>{t(['Tell us the crop and the day you sowed it. Every morning you get what to do, and why, from your own weather.', 'फसल और बुवाई की तारीख बताइए। हर सुबह आपके मौसम के हिसाब से क्या करना है और क्यों, यह मिलेगा।', 'पीक आणि पेरणीची तारीख सांगा. रोज सकाळी तुमच्या हवामानानुसार काय करायचे आणि का, ते कळेल.'])}</p>
@@ -31,7 +31,7 @@ function Welcome() {
     <div className="page"><h2 style={{ marginBottom: '.5rem' }}>{t(['Works without adding a field', 'खेत जोड़े बिना भी चलता है', 'शेत न जोडताही चालते'])}</h2><div className="list">{DOES.map((d) => <Go key={d.to} to={d.to} style={{ gridTemplateColumns: '2.75rem 1fr' }}><span className="badge"><Ic n={d.ic} /></span><span><h3>{t(d.name)}</h3><span className="soft">{t(d.what)}</span></span></Go>)}</div>
       <p className="soft small" style={{ marginTop: '2rem' }}>{t(['Free, no sign-in. Your records stay on this phone.', 'मुफ़्त, लॉगिन नहीं। आपका हिसाब इसी फ़ोन में रहता है।', 'मोफत, लॉगिन नाही. तुमचा हिशोब याच फोनमध्ये राहतो.'])}</p></div>
   </>;
-  function LangRow() { return <div className="row" style={{ gap: '.25rem' }}>{LANGS.map((l) => <button key={l.id} lang={l.id} className="link" style={{ color: 'inherit', padding: '0 .5rem', textDecoration: lang === l.id ? 'underline' : 'none' }} aria-pressed={lang === l.id} onClick={() => set({ lang: l.id, voice: l.id })}>{l.name}</button>)}</div>; }
+  function LangRow() { return <div className="row" style={{ gap: '.25rem' }}>{LANGS.map((l) => <button key={l.id} lang={l.id} className="link" style={{ color: 'inherit', padding: '0 .5rem', textDecoration: lang === l.id ? 'underline' : 'none' }} aria-pressed={lang === l.id} onClick={() => void setLang(l.id)}>{l.name}</button>)}</div>; }
 }
 
 function Plan({ f }: { f: Field }) {

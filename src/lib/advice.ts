@@ -2,7 +2,7 @@
 import { CROPS, cropById, duration, type Stage } from '../data/crops';
 import type { Field } from '../store/store';
 import * as A from './agro';
-import { clock, fmtDate, say, type L3, type Lang } from './i18n';
+import { clock, fmtDate, say, type L3, type Lang } from './text';
 import type { Weather } from './weather';
 
 export type Icon = 'drop' | 'spray' | 'leaf' | 'alert' | 'sack' | 'weed' | 'eye' | 'sickle' | 'star';
@@ -50,8 +50,8 @@ export const TASK: Record<A.TaskKind, [L3, L3]> = {
 };
 
 export function taskText(f: Field, t: A.Task, l: Lang): { title: string; body: string } {
-  const c = cropById(f.crop), ha = f.acres * A.HA_PER_ACRE, full = A.fertiliser(0, c.npk[1] * ha, c.npk[2] * ha).kg;
-  const n = c.npk[0] * ha * (t.n ?? 0);
+  const c = cropById(f.crop), ha = f.acres * A.HA_PER_ACRE, npk = A.npkFor(c, f.soilTest), full = A.fertiliser(0, npk[1] * ha, npk[2] * ha).kg;
+  const n = npk[0] * ha * (t.n ?? 0);
   const urea = t.kind === 'basal' ? Math.max(0, (n - full.dap * 0.18) / 0.46) : n / 0.46;
   const v = { a: f.acres, dap: Math.round(full.dap), mop: Math.round(full.mop), urea: Math.round(urea), what: t.kind === 'critical' ? say(c.critical[t.index!].what, l) : '' };
   return { title: say(TASK[t.kind][0], l, v), body: say(TASK[t.kind][1], l, v) };

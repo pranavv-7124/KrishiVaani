@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { cropById } from '../data/crops';
 import { buildPlan } from '../lib/advice';
 import { answer } from '../lib/handbook';
-import { LANGS, useT, VOICE, type L3, type Lang } from '../lib/i18n';
+import { LANGS, loadLang, useT, VOICE, type L3, type Lang } from '../lib/i18n';
 import { mspOf, MSP_SOURCE } from '../data/msp';
 import { SCHEMES } from '../data/schemes';
 import { useHealth } from '../lib/online';
@@ -19,7 +19,7 @@ const HEAR: Record<HearError, L3> = { blocked: ['The microphone is blocked. Allo
 export default function Ask() {
   const { t, lang } = useT(), { chat, voice, speak: aloud, set, scans } = useStore(), field = useField(), { weather } = useWeather(field?.place), online = useHealth();
   const [text, setText] = useState(''), [hearing, setHearing] = useState(false), [busy, setBusy] = useState(false), [live, setLive] = useState<string | null>(null), [err, setErr] = useState(''), stop = useRef<(() => void) | null>(null), end = useRef<HTMLDivElement>(null), abort = useRef<AbortController | null>(null);
-  const book = (LANGS.some((l) => l.id === voice) ? voice : lang) as Lang; // the handbook is written in three languages
+  const book = (LANGS.some((l) => l.id === voice) ? voice : lang) as Lang; // the handbook covers the six screen languages
   const plan = useMemo(() => (field && weather ? buildPlan(field, weather, book) : null), [field, weather, book]), v = VOICE.find((x) => x.id === voice) ?? VOICE[0];
   useEffect(() => () => { stop.current?.(); abort.current?.abort(); hush(); }, []);
   useEffect(() => { if (chat.length || live) end.current?.scrollIntoView({ block: 'end', behavior: live ? 'auto' : 'smooth' }); }, [chat.length, live]);
@@ -54,7 +54,7 @@ export default function Ask() {
     let final = ''; setHearing(true); setText('');
     try { stop.current = listen(v.speech, { text: (s, f) => { setText(s); if (f) final = s; }, error: (e) => setErr(t(HEAR[e])), end: () => { setHearing(false); if (final) void send(final); } }); } catch { setHearing(false); }
   };
-  const LangPick = <select className="inp" style={{ width: 'auto', minHeight: 44 }} aria-label={t(['Vaani’s language', 'वाणी की भाषा', 'वाणीची भाषा'])} value={voice} onChange={(e) => set({ voice: e.target.value })}>{VOICE.filter((x) => online?.ai || ['en', 'hi', 'mr'].includes(x.id)).map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</select>;
+  const LangPick = <select className="inp" style={{ width: 'auto', minHeight: 44 }} aria-label={t(['Vaani’s language', 'वाणी की भाषा', 'वाणीची भाषा'])} value={voice} onChange={(e) => { const v = e.target.value; void loadLang(v as Lang).catch(() => {}).then(() => set({ voice: v })); }}>{VOICE.filter((x) => online?.ai || LANGS.some((l) => l.id === x.id)).map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</select>;
   return <div className="ask">
     <div className="row" style={{ justifyContent: 'space-between' }}>{LangPick}<div className="row"><button className="chip" aria-pressed={aloud} onClick={() => { if (aloud) hush(); set({ speak: !aloud }); }}><span className="row" style={{ gap: '.4rem' }}><Ic n="speak" />{t(['Read aloud', 'बोलकर सुनाएँ', 'वाचून दाखवा'])}</span></button>{chat.length > 0 && <button className="link" onClick={() => { hush(); set({ chat: [] }); }}>{t(['Clear', 'साफ़ करें', 'साफ करा'])}</button>}</div></div>
     {!chat.length && live === null ? <div className="opener"><h1>{hearing ? t(['Listening', 'सुन रही हूँ', 'ऐकत आहे']) : t(['What do you want to know?', 'क्या जानना चाहते हैं?', 'काय जाणून घ्यायचे आहे?'])}</h1><button className="bigmic" style={{ ['--vol' as string]: hearing ? 0.6 : 0 }} onClick={mic} aria-label={hearing ? t(['Stop', 'रोकें', 'थांबवा']) : t(['Speak', 'बोलें', 'बोला'])}><Ic n={hearing ? 'stop' : 'mic'} /></button><p className="soft">{text || t(['Tap and speak, or try one of these', 'दबाकर बोलें, या इनमें से कोई पूछें', 'दाबून बोला, किंवा यापैकी एक विचारा'])}</p><div className="chips">{TRY.map((q) => <button key={q[0]} className="chip" onClick={() => void send(t(q))}>{t(q)}</button>)}</div></div>

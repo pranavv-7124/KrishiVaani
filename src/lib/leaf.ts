@@ -1,6 +1,6 @@
 /** Leaf disease check. The model runs inside the browser; the photo never leaves the phone. */
 import type { InferenceSession } from 'onnxruntime-web';
-export interface Meta { labels: string[]; size: number; temperature: number; version: string; metrics: { lab: number; field: number; fieldTop3: number; fieldCropKnown: number; fieldImages: number } }
+export interface Meta { labels: string[]; size: number; temperature: number; version: string; metrics: { lab: number; field: number; fieldTop3: number; fieldCropKnown: number; fieldImages: number; /** right answers with the crop known. outside: photos from collections the model never learned from */ crops: Record<string, { acc: number; n: number; outside: boolean }> } }
 export interface Guess { id: string; p: number }
 export interface Result { guesses: Guess[]; notLeaf: number; /** share of belief on the chosen crop; under 0.15 it is probably another plant */ match: number; /** size x size heat, 0 to 1 */ heat: Float32Array; heatSize: number; ms: number }
 type Ort = typeof import('onnxruntime-web');

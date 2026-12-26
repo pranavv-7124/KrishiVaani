@@ -24,9 +24,9 @@ describe('content', () => {
 });
 describe('backup', () => {
   const f = { id: 'a', name: 'N', crop: 'wheat' as const, sown: '2026-11-10', acres: 1, soil: 'loam' as const, place: { name: 'P', lat: 1, lon: 2 }, done: [] };
-  it('round-trips', () => { const s = { fields: [f], ledger: [{ id: 'e', field: 'a', date: '2026-11-11', kind: 'cost' as const, what: 'seed', amount: 5 }], scans: [] }; expect(unpack(pack(s))).toEqual(s); });
+  it('round-trips', () => { const s = { fields: [f], claims: [], ledger: [{ id: 'e', field: 'a', date: '2026-11-11', kind: 'cost' as const, what: 'seed', amount: 5 }], scans: [] }; expect(unpack(pack(s))).toEqual(s); });
   it('refuses other files and drops broken rows', () => {
     expect(unpack('{"a":1}')).toBeNull(); expect(unpack('nope')).toBeNull();
-    expect(unpack(JSON.stringify({ app: 'krishivaani', fields: [f, { ...f, crop: 'moon' }], scans: [{ at: 1, disease: 'x', thumb: 'javascript:1' }] }))).toEqual({ fields: [f], ledger: [], scans: [] });
+    expect(unpack(JSON.stringify({ app: 'krishivaani', fields: [f, { ...f, crop: 'moon' }], scans: [{ at: 1, disease: 'x', thumb: 'javascript:1' }] }))).toEqual({ fields: [f], ledger: [], scans: [], claims: [] });
   });
 });

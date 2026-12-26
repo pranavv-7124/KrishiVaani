@@ -8,38 +8,40 @@ import { MSP_SOURCE, mspOf } from '../data/msp';
 import { SCHEMES } from '../data/schemes';
 import type { Field } from '../store/store';
 import { sowNow, taskText, type Plan } from './advice';
-import { HA_PER_ACRE, addDays, calendar, fertiliser, isoDay } from './agro';
-import { fmtDate, rs, say, type L3, type Lang } from './i18n';
+import { HA_PER_ACRE, addDays, calendar, fertiliser, isoDay, npkFor } from './agro';
+import { fmtDate, rs, say, type L3, type Lang } from './text';
 import type { Weather } from './weather';
 
 type Intent = 'spray' | 'water' | 'price' | 'scheme' | 'fert' | 'sow' | 'harvest' | 'weather' | 'disease' | 'hello';
 // Word starts, in English, Hindi, Marathi and the way people type them in Roman letters.
 const WORDS: Record<Intent, string[]> = {
-  spray: ['spray', 'chhid', 'chid', 'fawar', 'favar', 'phawar', 'छिड़क', 'छिड़क', 'स्प्रे', 'फवार'],
-  water: ['water', 'irrigat', 'sinch', 'pani', 'paani', 'सिंचाई', 'सिंचन', 'पानी', 'पाणी', 'ओलीत'],
-  price: ['price', 'msp', 'mandi', 'rate', 'bhav', 'bhaav', 'daam', 'sell', 'market', 'bazar', 'भाव', 'दाम', 'मंडी', 'बेच', 'विक', 'बाजार', 'हमीभाव', 'समर्थन', 'एमएसपी'],
-  scheme: ['scheme', 'yojana', 'yojna', 'subsid', 'loan', 'insur', 'bima', 'vima', 'karz', 'karj', 'kisan credit', 'kcc', 'pm-kisan', 'pmkisan', 'pm kisan', 'pension', 'योजना', 'सब्सिडी', 'अनुदान', 'बीमा', 'विमा', 'कर्ज', 'ऋण', 'लोन', 'पेंशन', 'पेन्शन', 'किस्त', 'हप्ता'],
-  fert: ['fertili', 'urea', 'dap', 'npk', 'potash', 'khad', 'khaad', 'khat', 'यूरिया', 'युरिया', 'खाद', 'खत', 'डीएपी', 'उर्वरक'],
-  sow: ['sow', 'plant now', 'which crop', 'what to grow', 'what should i grow', 'buwai', 'bovai', 'perni', 'बुवाई', 'बुआई', 'बोना', 'बोऊँ', 'बोएं', 'पेरणी', 'लागवड', 'कौन सी फसल', 'कोणते पीक'],
-  harvest: ['harvest', 'katai', 'kadhni', 'कटाई', 'काढणी', 'कापणी'],
-  weather: ['weather', 'rain', 'forecast', 'mausam', 'barish', 'baarish', 'paus', 'havaman', 'मौसम', 'बारिश', 'वर्षा', 'पाऊस', 'हवामान', 'temperature', 'तापमान'],
-  disease: ['disease', 'spot', 'yellow', 'curl', 'wilt', 'rust', 'blight', 'insect', 'pest', 'worm', 'bimari', 'rog', 'keet', 'keed', 'kida', 'peela', 'peele', 'pivl', 'रोग', 'बीमारी', 'कीट', 'कीड', 'किडा', 'धब्ब', 'ठिपक', 'पील', 'पिवळ', 'मुरझा', 'सुक', 'इल्ली', 'अळी', 'करपा', 'झुलसा', 'रतुआ', 'तांबेरा', 'hole', 'leaf', 'leaves', 'पत्त', 'पाने', 'पानां', 'पानाव'],
-  hello: ['hello', 'namaste', 'namaskar', 'नमस्ते', 'नमस्कार', 'राम राम', 'who are you', 'what can you'],
+  spray: ['છંટકાવ', 'છાંટ', 'ਸਪਰੇ', 'ਛਿੜਕ', 'పిచికార', 'స్ప్రే', 'మందు కొట్ట', 'spray', 'chhid', 'chid', 'fawar', 'favar', 'phawar', 'छिड़क', 'छिड़क', 'स्प्रे', 'फवार'],
+  water: ['પાણી', 'સિંચાઈ', 'પિયત', 'ਪਾਣੀ', 'ਸਿੰਚਾਈ', 'నీరు', 'నీళ్ల', 'తడి', 'water', 'irrigat', 'sinch', 'pani', 'paani', 'सिंचाई', 'सिंचन', 'पानी', 'पाणी', 'ओलीत'],
+  price: ['ભાવ', 'બજાર', 'મંડી', 'ટેકા', 'ਭਾਅ', 'ਮੰਡੀ', 'ਰੇਟ', 'ਵੇਚ', 'ధర', 'మార్కెట', 'అమ్మ', 'మద్దతు', 'price', 'msp', 'mandi', 'rate', 'bhav', 'bhaav', 'daam', 'sell', 'market', 'bazar', 'भाव', 'दाम', 'मंडी', 'बेच', 'विक', 'बाजार', 'हमीभाव', 'समर्थन', 'एमएसपी'],
+  scheme: ['યોજના', 'વીમો', 'વીમા', 'લોન', 'સબસિડી', 'હપ્ત', 'ਯੋਜਨਾ', 'ਸਕੀਮ', 'ਬੀਮਾ', 'ਕਰਜ਼', 'ਸਬਸਿਡੀ', 'ਕਿਸ਼ਤ', 'పథక', 'బీమా', 'రుణ', 'సబ్సిడీ', 'విడత', 'scheme', 'yojana', 'yojna', 'subsid', 'loan', 'insur', 'bima', 'vima', 'karz', 'karj', 'kisan credit', 'kcc', 'pm-kisan', 'pmkisan', 'pm kisan', 'pension', 'योजना', 'सब्सिडी', 'अनुदान', 'बीमा', 'विमा', 'कर्ज', 'ऋण', 'लोन', 'पेंशन', 'पेन्शन', 'किस्त', 'हप्ता'],
+  fert: ['ખાતર', 'યુરિયા', 'ડીએપી', 'ਖਾਦ', 'ਯੂਰੀਆ', 'ਡੀਏਪੀ', 'ఎరువు', 'యూరియా', 'డీఏపీ', 'fertili', 'urea', 'dap', 'npk', 'potash', 'khad', 'khaad', 'khat', 'यूरिया', 'युरिया', 'खाद', 'खत', 'डीएपी', 'उर्वरक'],
+  sow: ['વાવ', 'કયો પાક', 'ਬਿਜਾਈ', 'ਬੀਜ', 'ਕਿਹੜੀ ਫ਼ਸਲ', 'విత్త', 'ఏ పంట', 'sow', 'plant now', 'which crop', 'what to grow', 'what should i grow', 'buwai', 'bovai', 'perni', 'बुवाई', 'बुआई', 'बोना', 'बोऊँ', 'बोएं', 'पेरणी', 'लागवड', 'कौन सी फसल', 'कोणते पीक'],
+  harvest: ['કાપણી', 'લણણી', 'ਵਾਢੀ', 'ਕਟਾਈ', 'కోత', 'harvest', 'katai', 'kadhni', 'कटाई', 'काढणी', 'कापणी'],
+  weather: ['હવામાન', 'વરસાદ', 'ਮੌਸਮ', 'ਮੀਂਹ', 'వాతావరణ', 'వర్ష', 'వాన', 'weather', 'rain', 'forecast', 'mausam', 'barish', 'baarish', 'paus', 'havaman', 'मौसम', 'बारिश', 'वर्षा', 'पाऊस', 'हवामान', 'temperature', 'तापमान'],
+  disease: ['રોગ', 'જીવાત', 'ઈયળ', 'પીળ', 'ટપક', 'પાન', 'ਰੋਗ', 'ਬਿਮਾਰੀ', 'ਕੀੜ', 'ਸੁੰਡੀ', 'ਪੀਲ', 'ਧੱਬ', 'ਪੱਤ', 'తెగులు', 'పురుగు', 'మచ్చ', 'పసుపు', 'ఆకు', 'disease', 'spot', 'yellow', 'curl', 'wilt', 'rust', 'blight', 'insect', 'pest', 'worm', 'bimari', 'rog', 'keet', 'keed', 'kida', 'peela', 'peele', 'pivl', 'रोग', 'बीमारी', 'कीट', 'कीड', 'किडा', 'धब्ब', 'ठिपक', 'पील', 'पिवळ', 'मुरझा', 'सुक', 'इल्ली', 'अळी', 'करपा', 'झुलसा', 'रतुआ', 'तांबेरा', 'hole', 'leaf', 'leaves', 'पत्त', 'पाने', 'पानां', 'पानाव'],
+  hello: ['નમસ્તે', 'ਸਤ ਸ੍ਰੀ ਅਕਾਲ', 'ਨਮਸਤੇ', 'నమస్కార', 'నమస్తే', 'hello', 'namaste', 'namaskar', 'नमस्ते', 'नमस्कार', 'राम राम', 'who are you', 'what can you'],
 };
 const SYM_WORDS: Record<Sym, string[]> = {
-  spots: ['spot', 'धब्ब', 'ठिपक', 'dhabb', 'thipk'], rings: ['ring', 'छल्ल', 'वर्तुळ'], yellow: ['yellow', 'पील', 'पिवळ', 'peel', 'pivl'], powder: ['powder', 'सफ़ेद चूर्ण', 'सफेद', 'भुकटी', 'भुरी', 'white'],
-  rustdust: ['rust', 'orange', 'रतुआ', 'तांबेरा', 'नारंगी', 'नारिंगी'], curl: ['curl', 'मुड़', 'मुड़', 'मरोड़', 'गुंडाळ', 'वळत', 'चुरडा'], wilt: ['wilt', 'droop', 'मुरझा', 'सुकत', 'सुकते', 'उकठा', 'मर रोग'],
-  holes: ['hole', 'worm', 'caterpillar', 'छेद', 'इल्ली', 'सुंडी', 'छिद्र', 'अळी', 'borer'], mould: ['mould', 'mold', 'फफूंद', 'बुरशी'], streak: ['stripe', 'streak', 'धारी', 'पट्ट'], web: ['web', 'mite', 'जाल', 'मकड़ी', 'जाळी', 'कोळी'],
-  rot: ['rot', 'सड़', 'सड़', 'कुज'], mosaic: ['mosaic', 'patch', 'चकत्त', 'मोज़ेक', 'मोझॅक'], dryedge: ['dry', 'tip', 'सूख', 'वाळ', 'नोक'],
+  spots: ['ટપક', 'ડાઘ', 'ਧੱਬ', 'మచ్చ', 'spot', 'धब्ब', 'ठिपक', 'dhabb', 'thipk'], rings: ['ring', 'छल्ल', 'वर्तुळ'], yellow: ['પીળ', 'ਪੀਲ', 'పసుపు', 'yellow', 'पील', 'पिवळ', 'peel', 'pivl'], powder: ['powder', 'सफ़ेद चूर्ण', 'सफेद', 'भुकटी', 'भुरी', 'white'],
+  rustdust: ['rust', 'orange', 'रतुआ', 'तांबेरा', 'नारंगी', 'नारिंगी'], curl: ['વળ', 'કોકડ', 'ਮੁੜ', 'ముడత', 'curl', 'मुड़', 'मुड़', 'मरोड़', 'गुंडाळ', 'वळत', 'चुरडा'], wilt: ['સુકાર', 'ਮੁਰਝਾ', 'ఎండు', 'వాడి', 'wilt', 'droop', 'मुरझा', 'सुकत', 'सुकते', 'उकठा', 'मर रोग'],
+  holes: ['કાણ', 'ઈયળ', 'ਮੋਰੀ', 'ਸੁੰਡੀ', 'రంధ్ర', 'పురుగు', 'hole', 'worm', 'caterpillar', 'छेद', 'इल्ली', 'सुंडी', 'छिद्र', 'अळी', 'borer'], mould: ['mould', 'mold', 'फफूंद', 'बुरशी'], streak: ['stripe', 'streak', 'धारी', 'पट्ट'], web: ['web', 'mite', 'जाल', 'मकड़ी', 'जाळी', 'कोळी'],
+  rot: ['સડ', 'ਗਲ', 'కుళ్ల', 'rot', 'सड़', 'सड़', 'कुज'], mosaic: ['mosaic', 'patch', 'चकत्त', 'मोज़ेक', 'मोझॅक'], dryedge: ['dry', 'tip', 'सूख', 'वाळ', 'नोक'],
 };
 const has = (q: string, list: readonly string[]) => list.some((w) => (/^[a-z]/.test(w) ? new RegExp(`(^|[^a-z])${w.replace(/[-]/g, '\\-')}`).test(q) : q.includes(w)));
 const hits = (q: string, list: string[]) => list.filter((w) => has(q, [w])).length;
 
 export function findCrop(q: string): Crop | undefined {
   const s = q.toLowerCase();
-  // Whole words for Roman letters: "rai" is mustard but "rain" is not.
-  const word = (w: string) => (/^[a-z]/.test(w) ? new RegExp(`(^|[^a-z])${w}(s|es)?([^a-z]|$)`).test(s) : s.includes(w));
-  return CROPS.find((c) => [c.name[1], c.name[2], ...c.aka, c.name[0].toLowerCase().split(' ')[0]].some(word));
+  // Whole words for Roman letters: "rai" is mustard but "rain" is not. Other scripts add endings, so match the start of a word.
+  const word = (w: string) => (/^[a-z]/.test(w) ? new RegExp(`(^|[^a-z])${w}(s|es)?([^a-z]|$)`).test(s) : ` ${s}`.includes(` ${w}`));
+  let best: Crop | undefined, n = 0;
+  for (const c of CROPS) for (const w of [c.name[1], c.name[2], ...c.aka, c.name[0].toLowerCase().split(' ')[0]]) if (w.length > n && word(w)) { best = c; n = w.length; }
+  return best;
 }
 export function intentOf(question: string): Intent | null {
   const q = question.toLowerCase();
@@ -81,7 +83,7 @@ export function answer(question: string, l: Lang, ctx: { field: Field | null; pl
     case 'hello': return r(say(T.hello, l));
     case 'spray': case 'water': {
       const a = own(i);
-      return a ? r([a.title.replace(/[.।]?$/, l === 'hi' ? '।' : '.'), a.body, a.why].filter(Boolean).join(' '), '/') : r(say(T.needField, l), '/fields/new');
+      return a ? r([a.title.replace(/[.।]?$/, l === 'hi' || l === 'pa' ? '।' : '.'), a.body, a.why].filter(Boolean).join(' '), '/') : r(say(T.needField, l), '/fields/new');
     }
     case 'price': {
       if (!crop) return r(say(['Tell me the crop, for example "wheat price".', 'फसल बताइए, जैसे "गेहूँ का भाव"।', 'पीक सांगा, उदा. "गव्हाचा भाव".'], l), '/market');
@@ -90,7 +92,7 @@ export function answer(question: string, l: Lang, ctx: { field: Field | null; pl
     }
     case 'fert': {
       if (!crop) return { text: say(T.none, l), links: ['/tools'], found: false };
-      const acres = field && field.crop === crop.id ? field.acres : 1, ha = acres * HA_PER_ACRE, b = fertiliser(crop.npk[0] * ha, crop.npk[1] * ha, crop.npk[2] * ha).kg;
+      const acres = field && field.crop === crop.id ? field.acres : 1, ha = acres * HA_PER_ACRE, npk = npkFor(crop, field && field.crop === crop.id ? field.soilTest : undefined), b = fertiliser(npk[0] * ha, npk[1] * ha, npk[2] * ha).kg;
       let t = say(T.fert, l, { a: acres, c: say(crop.name, l), dap: Math.round(b.dap), mop: Math.round(b.mop), urea: Math.round(b.urea) });
       if (field && field.crop === crop.id) { const n = calendar(crop, field.sown).find((x) => x.kind === 'top' && x.date >= today && !field.done.includes(x.id)); if (n) t += ` ${say(T.next, l, { t: taskText(field, n, l).title, d: fmtDate(n.date, l) })}`; }
       return r(t, '/tools');

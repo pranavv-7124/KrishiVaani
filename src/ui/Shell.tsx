@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { Link, NavLink, Outlet, ScrollRestoration, useLocation, useRouteError, type LinkProps } from 'react-router';
 import { useT, type L3 } from '../lib/i18n';
+import { cloudOn } from '../lib/cloud';
 import { useStore } from '../store/store';
 import { Ic, Toaster } from './bits';
 
@@ -11,10 +12,12 @@ const NAV: { to: string; ic: string; name: L3; mic?: boolean }[] = [
 ];
 const WIDE: typeof NAV = [
   { to: '/market', ic: 'market', name: ['Market', 'मंडी', 'बाजार'] }, { to: '/schemes', ic: 'scheme', name: ['Schemes', 'योजनाएँ', 'योजना'] },
-  { to: '/tools', ic: 'tools', name: ['Calculators', 'कैलकुलेटर', 'गणकयंत्रे'] }, { to: '/help', ic: 'phone', name: ['Helplines', 'हेल्पलाइन', 'हेल्पलाइन'] }, { to: '/settings', ic: 'set', name: ['Settings', 'सेटिंग', 'सेटिंग'] },
+  { to: '/tools', ic: 'tools', name: ['Calculators', 'कैलकुलेटर', 'गणकयंत्रे'] }, { to: '/animals', ic: 'cow', name: ['Animals', 'पशु', 'जनावरे'] },
+  ...(cloudOn ? [{ to: '/nearby', ic: 'map', name: ['Disease near you', 'आसपास के रोग', 'जवळचे रोग'] as L3 }, { to: '/hire', ic: 'field', name: ['Hire machines', 'मशीन किराये पर', 'यंत्रे भाड्याने'] as L3 }] : []),
+  { to: '/help', ic: 'phone', name: ['Helplines', 'हेल्पलाइन', 'हेल्पलाइन'] }, { to: '/settings', ic: 'set', name: ['Settings', 'सेटिंग', 'सेटिंग'] },
 ];
 export const MORE = WIDE;
-const ORDER = ['/', '/fields', '/ask', '/leaf', '/more', '/market', '/schemes', '/tools', '/help', '/settings'];
+const ORDER = ['/', '/fields', '/ask', '/leaf', '/more', '/market', '/schemes', '/tools', '/animals', '/nearby', '/hire', '/help', '/settings'];
 const rank = (p: string) => { const i = ORDER.findIndex((o) => o !== '/' && p.startsWith(o)); return i < 0 ? 0 : i + (p.split('/').length > 2 ? 0.5 : 0); };
 
 /** Tells the page transition which way to travel, and where the microphone is, so Vaani can open out of it. */

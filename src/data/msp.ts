@@ -1,4 +1,4 @@
-import type { L3 } from '../lib/i18n';
+import type { L3 } from '../lib/text';
 /** Minimum support prices, rupees per quintal. Government of India, CCEA decisions. */
 export interface Msp { id: string; name: L3; price: number; prev: number; season: 'kharif' | 'rabi' }
 export const MSP_SOURCE = {

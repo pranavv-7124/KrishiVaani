@@ -202,3 +202,22 @@ export function netSale(s: Sale) {
 export const LAND = {
   acre: 4046.86, hectare: 10000, guntha: 101.17, bighaUP: 2529.3, bighaRJ: 2529.3, bighaWB: 1337.8, bighaGJ: 1618.7, kanal: 505.86, cent: 40.47,
 } as const;
+
+/* ---------- soil health card ---------- */
+export type Level = 'low' | 'medium' | 'high';
+/** Standard Indian soil-test bands, kg per hectare of available nutrient. */
+const BAND = { n: [280, 560], p: [10, 25], k: [108, 280] } as const;
+export const soilLevel = (what: keyof typeof BAND, v: number): Level => (v < BAND[what][0] ? 'low' : v <= BAND[what][1] ? 'medium' : 'high');
+/** The usual rule: a quarter more where the soil is low, a quarter less where it is high. */
+export function npkFor(c: Crop, s?: { n: number; p: number; k: number }): [number, number, number] {
+  if (!s) return [...c.npk];
+  const f = { low: 1.25, medium: 1, high: 0.75 };
+  return [c.npk[0] * f[soilLevel('n', s.n)], c.npk[1] * f[soilLevel('p', s.p)], c.npk[2] * f[soilLevel('k', s.k)]];
+}
+
+/* ---------- crop insurance ---------- */
+/** Hours left of the 72 in which crop damage must be reported. */
+export const hoursLeft = (damagedAt: string, now = Date.now()) => 72 - (now - Date.parse(damagedAt)) / 3_600_000;
+
+/* ---------- animals ---------- */
+export const GESTATION = { cow: 283, buffalo: 310, goat: 150 } as const;
