@@ -21,7 +21,7 @@ The sun is also a control. Drag it along its arc to see any hour of the day, wit
 | | |
 |---|---|
 | **Daily plan** | Watering, spraying hours, disease weather, storms, heat and frost, and the season's next job, most urgent first, each with its reason |
-| **Leaf doctor** | Photograph a sick leaf. A 3.9 MB model checks it inside the browser, shows where it looked and how sure it is. The photo stays on the phone |
+| **Leaf doctor** | Photograph a sick leaf of any of eleven crops. A 3.9 MB model checks it inside the browser, shows where it looked and how sure it is. The photo stays on the phone |
 | **Vaani** | Ask by voice or text and hear the answer. Works offline from a built-in handbook, and with Gemini when a key is set |
 | **Your field from space** | Greenness from the newest Sentinel-2 passes, which corner is weakest, and what changed since the last clear picture |
 | **Market** | What reaches your pocket from each mandi after transport, loading and fees, next to the support price, with a price trend that builds up as you use it |
@@ -53,7 +53,7 @@ The sun is also a control. Drag it along its arc to see any hour of the day, wit
 - **Water:** a daily soil balance after FAO-56. Crop coefficient by age, reference evapotranspiration from the forecast, rain, soil type and root depth.
 - **Spraying:** each hour is rated on wind, gusts, temperature, humidity, daylight and rain in the next six hours.
 - **Late blight:** the Hutton criteria, two damp nights in a row above 10°C. Similar humidity and temperature rules cover rust, blast, downy mildew and leaf spots.
-- **Leaf doctor:** 74% correct on 177 field photos it had never seen, and 97% on lab photos. The app shows the lower number to the farmer. [How it was measured](ml/README.md).
+- **Leaf doctor:** eleven crops. On tomato, potato, maize, chilli, grapes and apple it was right on 75% of 177 field photos it had never seen, and 97% of lab photos. Rice, wheat, cotton, soybean and sugarcane are newer and tested only on photos like the ones they learned from, so the app never calls those answers "very likely". [How it was measured](ml/README.md).
 - **Prices and schemes:** Government of India releases, with links, checked in December 2026.
 
 It names no pesticide doses, never suggests antibiotics or banned products, and says so when it does not know.

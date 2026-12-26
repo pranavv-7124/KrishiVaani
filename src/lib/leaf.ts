@@ -12,18 +12,19 @@ async function download(url: string, on: (part: number) => void): Promise<ArrayB
   for (;;) { const { done, value } = await rd.read(); if (done) break; chunks.push(value); n += value.length; if (total && !zipped) on(n / total); }
   const out = new Uint8Array(n); let o = 0; for (const c of chunks) { out.set(c, o); o += c.length; } return out.buffer;
 }
+// Raise v with each new model: phones keep the old file for good.
 export function loadModel(on: (part: number) => void = () => {}) {
   return (ready ??= (async () => {
-    const [ort, wasm, meta] = await Promise.all([import('onnxruntime-web/wasm') as unknown as Promise<Ort>, import('onnxruntime-web/ort-wasm-simd-threaded.wasm?url'), fetch('/model/leaf.json').then((r) => r.json() as Promise<Meta>)]);
+    const [ort, wasm, meta] = await Promise.all([import('onnxruntime-web/wasm') as unknown as Promise<Ort>, import('onnxruntime-web/ort-wasm-simd-threaded.wasm?url'), fetch('/model/leaf.json?v=2').then((r) => r.json() as Promise<Meta>)]);
     ort.env.wasm.numThreads = 1; ort.env.wasm.wasmPaths = { wasm: wasm.default };
-    const buf = await download('/model/leaf.onnx', on);
+    const buf = await download('/model/leaf.onnx?v=2', on);
     return { ort, meta, s: await ort.InferenceSession.create(buf, { executionProviders: ['wasm'] }) };
   })().catch((e) => { ready = null; throw e; }));
 }
 export const softmax = (z: ArrayLike<number>, keep: number[], T: number) => { const m = Math.max(...keep.map((i) => z[i])), e = keep.map((i) => Math.exp((z[i] - m) / T)), s = e.reduce((a, b) => a + b, 0); return e.map((x) => x / s); };
 
 /** Labels start with the crop. Chilli uses the capsicum classes: same family, same disease. */
-const PREFIX: Record<string, string> = { tomato: 'tomato_', potato: 'potato_', maize: 'maize_', chilli: 'pepper_', grapes: 'grape_', apple: 'apple_' };
+const PREFIX: Record<string, string> = { tomato: 'tomato_', potato: 'potato_', maize: 'maize_', chilli: 'pepper_', grapes: 'grape_', apple: 'apple_', rice: 'rice_', wheat: 'wheat_', cotton: 'cotton_', soybean: 'soy_', sugarcane: 'cane_' };
 export const MODEL_CROPS = Object.keys(PREFIX);
 
 export async function diagnose(img: HTMLCanvasElement, crop: string): Promise<Result> {

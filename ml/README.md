@@ -1,37 +1,56 @@
 # Leaf model
 
-EfficientNet-Lite0, fine-tuned for 29 classes: 27 leaf conditions on tomato, potato, maize, capsicum, grape and apple, plus "another plant" and "not a leaf". Exported to ONNX and quantised to 8 bits (3.9 MB). It returns class scores and a 7 x 7 map of where it looked, and runs in the browser through ONNX Runtime Web.
+EfficientNet-Lite0, fine-tuned for 54 classes: 52 leaf conditions on eleven crops, plus "another plant" and "not a leaf". Exported to ONNX and quantised to 8 bits (3.9 MB). It returns class scores and a 7 x 7 map of where it looked, and runs in the browser through ONNX Runtime Web.
+
+## Results of the shipped 8-bit file
+
+The app asks for the crop first, so each figure counts a photo as right when the best answer among that crop's conditions is right.
+
+| Crop | Test photos | Correct | How independent is the test? |
+|---|---|---|---|
+| Grapes | 20 | 100% | Field photos, PlantDoc test split |
+| Chilli (capsicum) | 17 | 94% | same |
+| Apple | 29 | 83% | same |
+| Tomato | 69 | 68% | same |
+| Maize | 26 | 65% | same |
+| Potato | 16 | 56% | same |
+| **All six** | **177** | **75.1%** | 97.2% on 2,079 lab photos |
+| Cotton | 56 | 96% | Held-back half of a second collection |
+| Rice | 140 | 81% | same |
+| Wheat | 166 | 76% | same |
+| Soybean | 133 | 95% | Held-back photos of the training collection |
+| Sugarcane | 308 | 88% | same |
+
+**Read the last five with care.** A first version, trained without the second collections, was checked on them part-way through training. It scored 35% on rice, 44% on wheat and 81% on cotton, while scoring 68%, 98% and 100% on its own collection. Half of each second collection was then added to training, which gave the figures above. A farmer's phone is a third collection, so expect a drop again. For these five crops the app never says "very likely", asks the farmer to compare the signs, and says how it was tested.
+
+The confidence is temperature-scaled on half of the field and second-collection photos. Over all of them, answers above 80% were right 92% of the time, 50 to 80% were right 69%, and below 50% were right 45%. "Healthy" is shown only above 95%. At that level none of the 1,333 photos of sick leaves in the tests passed as healthy; below it the app says there is no clear answer.
+
+If less than 15% of the score lands on the chosen crop, the app says the leaf does not look like that crop. On the field photos that caught 97% of wrong-crop pairings and wrongly questioned 7% of correct ones.
 
 ## Data
 
 | Source | Used for | Licence |
 |---|---|---|
-| [PlantVillage](https://github.com/spMohanty/PlantVillage-Dataset) | 27 classes, up to 300 training photos each | See the dataset page |
-| [PlantDoc](https://github.com/pratikkayal/PlantDoc-Dataset) | Field photos, training split and test split | CC BY 4.0 |
+| [PlantVillage](https://github.com/spMohanty/PlantVillage-Dataset) | First 27 classes | See the dataset page |
+| [PlantDoc](https://github.com/pratikkayal/PlantDoc-Dataset) | Field photos | CC BY 4.0 |
+| [Paddy Doctor, via this repository](https://github.com/ai-agriculture-circuits-and-systems/paddy_disease_classification) | Rice | CC BY 4.0 |
+| [Rice-Disease-Detection-](https://github.com/bvsteja117/Rice-Disease-Detection-) | Rice, second collection | None stated |
+| [Wheat_disease_classification](https://github.com/hariompatil47/Wheat_disease_classification), [ACSE](https://github.com/Jack-2486/ACSE) | Wheat | None stated |
+| [Wheat-Leaf-Diseases-Classification-](https://github.com/awadhks97/Wheat-Leaf-Diseases-Classification-) | Wheat, second collection | None stated |
+| [cotton-leaf-disease-detection](https://github.com/DiyaSapra/cotton-leaf-disease-detection) | Cotton | None stated |
+| [CottonDiseaseDetection](https://github.com/sarabatool483-spec/CottonDiseaseDetection) | Cotton, second collection | None stated |
+| [Soybean leaf disease identification](https://github.com/yang-QAQ/gaoqiang_yangyubin_dongyanyan_Soybean-Leaf-Disease-Identification) | Soybean | None stated |
+| [SugarcaneLeafDiseaseDetection](https://github.com/jonathan8538/SugarcaneLeafDiseaseDetection) | Sugarcane | MIT |
 | [ImageNet samples](https://github.com/EliSchwartz/imagenet-sample-images) | "Not a leaf" | See the repository |
 
-PlantVillage has several photos of the same leaf, so its split keeps each identified leaf on one side only.
-
-## Results of the shipped 8-bit file
-
-| Test | Photos | Correct |
-|---|---|---|
-| Lab photos, crop known | 2,079 | 96.7% |
-| **Field photos, crop known** | 177 | **74.0%** |
-| Field photos, crop unknown, all classes | 236 | 69.5% (94.1% in the top three) |
-
-The app asks for the crop first, so the second row is the one that matters, and it is the figure shown to the farmer. By crop, on field photos: grape 100%, capsicum 94%, apple 79%, tomato 68%, potato 62%, maize 54%. These are small samples (16 to 69 photos each), measured before quantisation.
-
-The confidence shown is temperature-scaled. On the field photos, answers above 80% were right 89% of the time, 50 to 80% were right 69%, and below 50% were right 44%. The app's wording (very likely, likely, not sure) follows those bands, and a weak "healthy" is never shown as healthy.
-
-If less than 15% of the score lands on the chosen crop, the app says the leaf does not look like that crop. That caught 93% of wrong-crop pairings and wrongly questioned 3% of correct ones.
+Photos are not included here. Where no licence is stated, ask the owner before any commercial use. Test photos that were near copies of training photos were removed.
 
 ## Limits
 
-- No rice, wheat, cotton or pulses. The app uses its signs list for those.
-- Chilli uses the capsicum classes.
-- Spider mites on tomato had almost no field photos.
+- Rice blast is taken for bacterial blight in about one of four second-collection photos.
+- Sugarcane mosaic is missed as healthy in about one of five.
+- Chilli uses the capsicum classes. Pulses, onion, mustard, groundnut and jowar have no photo check; the app uses its signs list.
 
 ## Rebuild
 
-Clone the three datasets to the paths at the top of `data.py`, then `pip install torch torchvision onnx onnxruntime opencv-python-headless efficientnet_lite_pytorch efficientnet_lite0_pytorch_model` and run `data.py`, `train.py 5` and `export.py`. About 45 minutes on two CPU cores.
+`data.py`, `train.py 5` and `export.py` make the six-crop model. `data2.py` adds the five new crops and `split.py` halves the second collections. `train2.py 3` continues from an earlier checkpoint of the same script, and `export2.py` writes and measures the 8-bit file. About two hours on two CPU cores.
