@@ -82,7 +82,7 @@ function plant(g: CanvasRenderingContext2D, shape: Shape, fruit: string, growth:
 }
 
 export class Scene {
-  private g: CanvasRenderingContext2D; private sprites: HTMLCanvasElement[] = []; private key = ''; private raf = 0; private last = 0; private t = 0;
+  private g: CanvasRenderingContext2D; /** every plant pose side by side, so the graphics chip never switches picture */ private atlas = document.createElement('canvas'); private far = document.createElement('canvas'); private farKey = ''; private n = 0; private key = ''; private raf = 0; private last = 0; private t = 0;
   private w = 0; private h = 0; private dpr = 1; private drops: { x: number; y: number; v: number }[] = []; private visible = true; private io: IntersectionObserver; private ro: ResizeObserver;
   private cur: SceneInput; private goal: SceneInput; private birds = { x: -200, y: 0.2, v: 1, n: 5 }; /** pointer over the field, in CSS pixels */ touch: { x: number; y: number } | null = null; private still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   /** Horizon, as a share of the canvas height. */ static HORIZON = 0.56;
@@ -108,8 +108,8 @@ export class Scene {
   };
   private build() {
     const { crop, growth } = this.cur, key = `${crop.shape}${crop.fruit}${growth.toFixed(2)}`;
-    if (key === this.key) return; this.key = key; this.sprites = [];
-    for (let v = 0; v < VARIANTS; v++) for (let s = 0; s < SWAY; s++) { const c = document.createElement('canvas'); c.width = SW + PAD * 2; c.height = SH; const q = c.getContext('2d')!; q.translate(PAD, 0); q.fillStyle = 'rgba(28,18,12,.32)'; q.beginPath(); q.ellipse(SW / 2, SH - 5, 25, 5, 0, 0, 7); q.fill(); plant(q, crop.shape, crop.fruit, growth, (s - (SWAY - 1) / 2) * 7, v + 1); this.sprites.push(c); }
+    if (key === this.key) return; this.key = key; this.farKey = ''; const A = this.atlas, W = SW + PAD * 2; A.width = W * SWAY; A.height = SH * VARIANTS; const q = A.getContext('2d')!;
+    for (let v = 0; v < VARIANTS; v++) for (let s = 0; s < SWAY; s++) { q.save(); q.beginPath(); q.rect(s * W, v * SH, W, SH); q.clip(); q.translate(s * W + PAD, v * SH); q.fillStyle = 'rgba(28,18,12,.32)'; q.beginPath(); q.ellipse(SW / 2, SH - 5, 25, 5, 0, 0, 7); q.fill(); plant(q, crop.shape, crop.fruit, growth, (s - (SWAY - 1) / 2) * 7, v + 1); q.restore(); }
   }
   private draw() {
     if (!this.w || !this.h) return; this.build();
@@ -129,17 +129,20 @@ export class Scene {
     g.fillStyle = css(base.map((x) => x * 0.7) as RGB, 0.75);
     for (let i = -rows; i <= rows; i++) { const x = vx + (i + 0.5) * gap, q = gap * 0.2; g.beginPath(); g.moveTo(vx + (i + 0.5) * gap * 0.045, hy); g.lineTo(x - q, h); g.lineTo(x + q, h); g.fill(); }
     // plants, far to near
-    const sway = Math.min(1.5, cur.wind / 14), depth = 20;
-    for (let d = depth; d >= 0; d--) {
+    const sway = Math.min(1.5, cur.wind / 14), depth = 20, near = 6, W = SW + PAD * 2;
+    const rowsOf = (g: CanvasRenderingContext2D, from: number, to: number) => { for (let d = from; d >= to; d--) {
       const z = 1 + d * 0.5, k = 1 / z, y = hy + (h - hy) * k * 1.02, sc = k * Math.min(1.25, (h / 520)) * 1.12, pw = (SW + PAD * 2) * sc, ph = SH * sc;
       if (y - ph > h) continue;
       const lim = Math.min(rows, Math.ceil((w / 2 + pw) / (gap * k)));
       for (let i = -lim; i <= lim; i++) {
         const j = ((i * 31 + d * 17) % 7 + 7) % 7, x = vx + i * gap * k + (j - 3) * 1.6 * k, ph0 = this.t * (1.1 + sway) + x * 0.012 + d * 0.5;
         let lean = (Math.sin(ph0) * 0.62 + Math.sin(ph0 * 2.3 + j) * 0.28) * sway + sway * 0.45; const p = this.touch; if (p) { const dx = x - p.x, dy = y - ph * 0.6 - p.y, q = Math.hypot(dx, dy * 1.4) / (130 * Math.sqrt(k) + 30); if (q < 1) lean += (dx < 0 ? -1 : 1) * (1 - q) * 2.4; } const f = Math.max(0, Math.min(SWAY - 1, Math.round((SWAY - 1) / 2 + lean * 2.1)));
-        g.drawImage(this.sprites[(j % VARIANTS) * SWAY + f], x - pw / 2, y - ph + (3 + (((i * 13 + d * 7) % 5 + 5) % 5) * 7) * k, pw, ph);
+        g.drawImage(this.atlas, f * W, (j % VARIANTS) * SH, W, SH, x - pw / 2, y - ph + (3 + (((i * 13 + d * 7) % 5 + 5) % 5) * 7) * k, pw, ph);
       }
-    }
+    } };
+    // Distant rows are nine in ten of the plants but move by a pixel or two: paint them on their own sheet, every fifth frame.
+    const F = this.far, bh = h * 0.42, fk = `${w}x${h}x${this.dpr}`; if (this.farKey !== fk || this.n++ % 5 === 0 || this.touch) { if (this.farKey !== fk) { F.width = w * this.dpr; F.height = bh * this.dpr; this.farKey = fk; } const q = F.getContext('2d')!; q.setTransform(1, 0, 0, 1, 0, 0); q.clearRect(0, 0, F.width, F.height); q.setTransform(this.dpr, 0, 0, this.dpr, 0, -(hy - h * 0.1) * this.dpr); rowsOf(q, depth, near + 1); }
+    g.drawImage(F, 0, hy - h * 0.1, w, bh); rowsOf(g, near, 0);
     // light of the hour over the land
     g.globalCompositeOperation = 'multiply'; g.fillStyle = css(L.tint); g.fillRect(0, hy, w, h - hy); g.globalCompositeOperation = 'source-over';
     s = g.createLinearGradient(0, hy - 14, 0, hy + (h - hy) * 0.28); s.addColorStop(0, css(L.low, 0.5)); s.addColorStop(1, css(L.low, 0)); g.fillStyle = s; g.fillRect(0, hy - 14, w, (h - hy) * 0.3 + 14);
